@@ -1,0 +1,12 @@
+{
+  "id": "username-hover-neutral",
+  "title": "取消用户名按钮的鼠标悬停底色",
+  "status": "completed",
+  "complexity": "S",
+  "risk": "low",
+  "domain": "frontend",
+  "currentPhase": "completed",
+  "nextAction": "已推送、部署并验证公网悬停状态",
+  "createdAt": "2026-12-01T11:01:00Z",
+  "branch": "feat/frontend-foundation"
+}
