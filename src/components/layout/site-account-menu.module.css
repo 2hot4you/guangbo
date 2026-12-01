@@ -107,7 +107,6 @@
 
 .console {
   justify-content: space-between;
-  background: var(--surface-secondary);
   font-weight: 700;
 }
 
