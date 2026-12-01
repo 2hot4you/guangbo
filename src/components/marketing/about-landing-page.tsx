@@ -1,13 +1,23 @@
+import Image from "next/image";
 import type {MarketingPage} from "@/content";
-import {LandingHero, LandingSection, NumberedList, ProcessRail, VisualPlaceholder} from "./landing-page-primitives";
+import {LandingHero, LandingSection, NumberedList, ProcessRail} from "./landing-page-primitives";
 
 export function AboutLandingPage({page}: {page: MarketingPage}) {
   const [identity, businessMap, approach, practice, ecosystem, principles, delivery, contact] = page.sections;
 
   return (
     <div data-landing-page={page.key}>
-      <LandingHero id="about-hero" eyebrow="ABOUT / GUANGBO" title={page.hero.title} lead={page.hero.lead} tone="light">
-        <div className="mt-12 max-w-4xl"><VisualPlaceholder label="公司形象视觉占位" description="公司图片尚待确认" /></div>
+      <LandingHero id="about-hero" eyebrow="ABOUT / GUANGBO" title={page.hero.title} lead={page.hero.lead} tone="light" layout="split" compact>
+        <div className="grid place-items-center border-y border-[var(--border)] bg-white px-6 py-8 sm:px-10 lg:py-16">
+          <Image
+            alt="光波互联"
+            className="h-auto w-full max-w-72"
+            height={111}
+            sizes="(min-width: 24rem) 288px, calc(100vw - 5rem)"
+            src="/brand/guangbo-logo.png"
+            width={407}
+          />
+        </div>
       </LandingHero>
 
       <LandingSection id={identity.id} title={identity.title} body={identity.body} number="01" tone="dark">

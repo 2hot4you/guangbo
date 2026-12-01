@@ -71,7 +71,6 @@ describe("distinct business landing pages", () => {
     {name: "信创", page: madeInChina, Component: XinchangLandingPage, figure: "企业系统四层架构蓝图", caption: "架构概览"},
     {name: "专线", page: network, Component: NetworkLandingPage, figure: "首屏站点连接路径", caption: "站点路径示意"},
     {name: "能源", page: energy, Component: EnergyLandingPage, figure: "首屏企业用能路径", caption: "用能路径示意"},
-    {name: "关于我们", page: about, Component: AboutLandingPage, figure: "公司形象视觉占位", caption: "公司图片尚待确认"},
   ])("shows the $name key visual and caption in the hero", ({page, Component, figure, caption}) => {
     const html = renderToStaticMarkup(<Component page={page} />);
     render(<Component page={page} />);
@@ -80,6 +79,14 @@ describe("distinct business landing pages", () => {
     expect(within(visual).getByText(new RegExp(caption))).toBeInTheDocument();
     const serverHero = new DOMParser().parseFromString(html, "text/html").getElementById(`${page.key}-hero`);
     expect(serverHero?.querySelector(`figure[aria-label="${figure}"]`)?.textContent).toContain(caption);
+  });
+
+  it("uses the company logo in the About hero without publishing a photo placeholder", () => {
+    const html = renderToStaticMarkup(<AboutLandingPage page={about} />);
+    const hero = new DOMParser().parseFromString(html, "text/html").getElementById("about-hero")!;
+
+    expect(hero.querySelector('img[alt="光波互联"]')).not.toBeNull();
+    expect(hero.textContent).not.toMatch(/公司形象视觉占位|公司图片尚待确认/);
   });
 
   it.each([
