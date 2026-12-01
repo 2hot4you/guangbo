@@ -1,0 +1,12 @@
+{
+  "id": "refine-account-menu",
+  "title": "优化官网已登录账户入口与详情",
+  "status": "completed",
+  "complexity": "M",
+  "risk": "low",
+  "domain": "frontend",
+  "currentPhase": "completed",
+  "nextAction": "已完成本地验证和预览",
+  "createdAt": "2026-12-01T00:00:00Z",
+  "branch": "feat/frontend-foundation"
+}
