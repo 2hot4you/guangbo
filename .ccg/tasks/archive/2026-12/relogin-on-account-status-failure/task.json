@@ -1,0 +1,12 @@
+{
+  "id": "relogin-on-account-status-failure",
+  "title": "账号状态读取失败时恢复登录入口",
+  "status": "completed",
+  "complexity": "M",
+  "risk": "medium",
+  "domain": "frontend",
+  "currentPhase": "completed",
+  "nextAction": "已部署并验证官网登录回退和退出重试",
+  "createdAt": "2026-12-01T09:51:00Z",
+  "branch": "feat/frontend-foundation"
+}
