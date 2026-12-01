@@ -1,0 +1,12 @@
+{
+  "id": "console-hover-only",
+  "title": "移除账户菜单控制台的默认底色",
+  "status": "completed",
+  "complexity": "S",
+  "risk": "low",
+  "domain": "frontend",
+  "currentPhase": "completed",
+  "nextAction": "已推送、部署并验证公网悬停样式",
+  "createdAt": "2026-12-01T10:17:00Z",
+  "branch": "feat/frontend-foundation"
+}
