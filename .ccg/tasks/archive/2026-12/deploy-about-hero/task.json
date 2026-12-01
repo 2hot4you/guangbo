@@ -1,0 +1,12 @@
+{
+  "id": "deploy-about-hero",
+  "title": "推送并部署关于我们首屏改动",
+  "status": "completed",
+  "complexity": "S",
+  "risk": "medium",
+  "domain": "frontend-deployment",
+  "currentPhase": "completed",
+  "nextAction": "已完成公网验收",
+  "createdAt": "2026-12-01T00:00:00+08:00",
+  "branch": "feat/frontend-foundation"
+}
