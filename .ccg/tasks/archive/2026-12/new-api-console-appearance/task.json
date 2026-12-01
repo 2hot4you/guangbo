@@ -1,0 +1,12 @@
+{
+  "id": "new-api-console-appearance",
+  "title": "设置 New API 控制台默认外观",
+  "status": "completed",
+  "complexity": "M",
+  "risk": "medium",
+  "domain": "frontend-deployment",
+  "currentPhase": "completed",
+  "nextAction": "已通过公网浏览器与反代验收",
+  "createdAt": "2026-12-01T00:00:00+08:00",
+  "branch": "feat/frontend-foundation"
+}
