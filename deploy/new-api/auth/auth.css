@@ -1,0 +1,103 @@
+:root {
+  color-scheme: light;
+  color: #0a0a0a;
+  background: #fbfbf9;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+p, h1 { margin: 0; }
+a { color: inherit; text-underline-offset: 0.22em; }
+button, input { font: inherit; }
+
+.auth {
+  display: grid;
+  gap: 0.9rem;
+  width: min(100%, 30rem);
+  margin-inline: auto;
+  padding: clamp(2rem, 8vw, 5rem) 1.25rem;
+}
+
+[data-embedded] { background: transparent; }
+[data-embedded] .auth { width: 100%; padding: 4px 4px 5px; }
+[data-embedded] .auth__standalone { display: none; }
+
+.auth__standalone h1 {
+  margin: 0.65rem 0 0.35rem;
+  font-size: clamp(1.65rem, 6vw, 2.5rem);
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+}
+
+.auth__brand { font-size: 0.875rem; font-weight: 700; }
+.auth__switch { color: #5d5d57; font-size: 0.9rem; }
+.auth__switch a { color: #0a0a0a; font-weight: 650; }
+
+.auth fieldset,
+.auth__fieldset-extra {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.auth fieldset { border: 0; margin: 0; padding: 0; }
+.auth__field { display: grid; gap: 0.35rem; min-width: 0; }
+.auth__field label { font-size: 0.875rem; font-weight: 650; }
+.auth__hint { color: #5d5d57; font-size: 0.825rem; }
+
+.auth input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.9rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #aeaea5;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #0a0a0a;
+}
+
+.auth input:disabled { background: #f2f2ee; }
+.auth :is(a, button, input):focus-visible,
+.auth__error:focus {
+  outline: 2px solid #0a0a0a;
+  outline-offset: 2px;
+}
+
+.auth__primary, .auth__secondary {
+  min-height: 2.95rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  color: #0a0a0a;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth__primary { background: #dfff46; }
+.auth__primary:hover:enabled { background: #d4f33b; }
+.auth__secondary { background: #fff; border-color: #aeaea5; font-size: 0.875rem; }
+.auth__secondary:hover:enabled { background: #f2f2ee; }
+.auth button:disabled { opacity: 0.55; cursor: default; }
+.auth__code-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem; }
+
+.auth__status, .auth__error {
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.35rem;
+  background: #f2f2ee;
+  color: #3f3f3a;
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.auth__error { background: #fff0ed; color: #8b210e; }
+.auth__link { justify-self: start; font-size: 0.875rem; text-decoration: underline; }
+.auth__retry { margin-top: -0.35rem; }
+.auth__back { padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; }
+
+@media (max-width: 18rem) {
+  .auth__code-row { grid-template-columns: minmax(0, 1fr); }
+}

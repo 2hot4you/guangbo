@@ -539,15 +539,14 @@ describe("desktop navigation", () => {
     expect(screen.queryByText(/当前页面|当前栏目/)).not.toBeInTheDocument();
   });
 
-  it("offers one shared set of native account links without loading the bridge on a preview", () => {
+  it("offers one shared set of same-tab account links without loading the bridge on a preview", () => {
     render(<SiteHeader />);
     const login = screen.getByRole("link", {name: "登录"});
     const register = screen.getByRole("link", {name: "注册"});
-    expect(login).toHaveAttribute("href", "https://api.lightwavetech.cn/sign-in");
-    expect(register).toHaveAttribute("href", "https://api.lightwavetech.cn/sign-up");
+    expect(login).toHaveAttribute("href", "/login");
+    expect(register).toHaveAttribute("href", "/register");
     for (const link of [login, register]) {
-      expect(link).toHaveAttribute("target", "_blank");
-      expect(link).toHaveAttribute("rel", "noopener");
+      expect(link).not.toHaveAttribute("target");
     }
     expect(document.querySelector("iframe")).toBeNull();
   });

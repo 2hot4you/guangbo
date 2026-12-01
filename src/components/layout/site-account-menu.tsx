@@ -1,6 +1,7 @@
 "use client";
 
 import {ChevronDown, CircleUserRound} from "lucide-react";
+import Link from "next/link";
 import {useEffect, useId, useRef, useState, useSyncExternalStore} from "react";
 
 const SITE_ORIGIN = "https://lightwavetech.cn";
@@ -231,8 +232,8 @@ export function SiteAccountMenu() {
         <span className="inline-flex min-h-11 items-center px-2 text-sm text-[var(--muted)]" role="status">正在退出…</span>
       ) : (
         <>
-          <a className={`${accountButton} text-[var(--muted)] hover:bg-[var(--surface-secondary)] xl:min-w-15`} href={`${API_ORIGIN}/sign-in`} rel="noopener" target="_blank">登录</a>
-          <a className={`${accountButton} bg-[var(--foreground)] text-white hover:bg-neutral-700 xl:min-w-16`} href={`${API_ORIGIN}/sign-up`} rel="noopener" target="_blank">注册</a>
+          <Link className={`${accountButton} text-[var(--muted)] hover:bg-[var(--surface-secondary)] xl:min-w-15`} href="/login">登录</Link>
+          <Link className={`${accountButton} bg-[var(--foreground)] text-white hover:bg-neutral-700 xl:min-w-16`} href="/register">注册</Link>
           {session.status === "unavailable" && (
             <div className={`${panel} px-3`}>
               <p className="text-sm text-[var(--muted)]" role="status">

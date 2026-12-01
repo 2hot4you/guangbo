@@ -1,0 +1,130 @@
+.section {
+  display: grid;
+  max-width: 68rem;
+  margin-block: clamp(1.5rem, 5vw, 4rem) clamp(2.5rem, 6vw, 5rem);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.brand {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  overflow: hidden;
+  padding: clamp(1.5rem, 5vw, 3.75rem);
+  background: #11130f;
+  color: #fff;
+}
+
+.brand::before {
+  width: 2.5rem;
+  height: 0.1875rem;
+  margin-bottom: 0.5rem;
+  background: var(--accent);
+  content: "";
+}
+
+.brand::after {
+  position: absolute;
+  z-index: -1;
+  inset: auto -9.5rem -11.5rem auto;
+  width: 23rem;
+  aspect-ratio: 1;
+  border: 1px solid #dfff4680;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5rem #dfff4619, 0 0 0 3rem #dfff460d, 0 0 0 4.5rem #dfff4606;
+  content: "";
+}
+
+.brand h1 {
+  font-size: clamp(1.75rem, 4.4vw, 3rem);
+  font-weight: 720;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.brand p {
+  max-width: 22rem;
+  color: #d0d2c8;
+  line-height: 1.7;
+}
+
+.formPanel {
+  display: grid;
+  min-width: 0;
+  align-items: center;
+  padding: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+.formColumn {
+  width: min(100%, 27rem);
+  margin-inline: auto;
+}
+
+.notice {
+  margin-bottom: 1.25rem;
+  border-inline-start: 0.1875rem solid #648100;
+  padding: 0.65rem 0.9rem;
+  background: #f1f7dc;
+  color: #26330c;
+  font-size: 0.9rem;
+}
+
+.frameContainer {
+  position: relative;
+}
+
+.frame {
+  display: block;
+  width: 100%;
+  border: 0;
+}
+
+.frame[data-ready="false"] {
+  position: absolute;
+  inset: 0 auto auto 0;
+  visibility: hidden;
+}
+
+.frameFallback {
+  display: grid;
+  min-height: 12rem;
+  align-content: center;
+  justify-items: start;
+  color: var(--muted);
+}
+
+.switchLink {
+  margin-top: 1rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.formColumn a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  color: var(--foreground);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.formColumn a:hover {
+  text-decoration-thickness: 0.13em;
+}
+
+@media (min-width: 48rem) {
+  .section {
+    min-height: 33rem;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .brand {
+    align-content: center;
+  }
+}

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta http-equiv="Content-Security-Policy" content="form-action 'none'">
+    <title>登录光波互联</title>
+    <link rel="stylesheet" href="../auth.css">
+    <script src="../auth.js" defer></script>
+  </head>
+  <body data-auth-mode="login">
+    <main class="auth" id="auth">
+      <header class="auth__standalone">
+        <a class="auth__brand" href="https://lightwavetech.cn/">光波互联</a>
+        <h1>登录光波互联</h1>
+      </header>
+
+      <p class="auth__status" id="startup" role="status">正在加载登录表单…</p>
+      <noscript><p class="auth__status">请启用 JavaScript 后重新加载此页面。</p></noscript>
+      <p class="auth__status" id="auth-status" role="status" hidden></p>
+      <p class="auth__error" id="auth-error" role="alert" tabindex="-1" hidden></p>
+      <a class="auth__link auth__retry" id="retry" href="./" hidden>重新加载</a>
+
+      <form id="credentials" method="post">
+        <fieldset id="credential-fields" disabled>
+          <div class="auth__field">
+            <label for="username">用户名或邮箱</label>
+            <input id="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+          </div>
+          <div class="auth__field">
+            <label for="password">密码</label>
+            <input id="password" type="password" autocomplete="current-password" required>
+          </div>
+          <button class="auth__primary" id="submit-credentials" type="submit">登录</button>
+        </fieldset>
+      </form>
+
+      <form id="otp-form" method="post" hidden>
+        <fieldset id="otp-fields" disabled>
+          <div class="auth__field">
+            <label for="otp-code">两步验证码</label>
+            <p class="auth__hint" id="otp-hint">输入验证器中的 6 位验证码，或使用备用代码。</p>
+            <input id="otp-code" type="text" aria-describedby="otp-hint" autocomplete="one-time-code" autocapitalize="none" spellcheck="false" required>
+          </div>
+          <button class="auth__primary" type="submit">验证并登录</button>
+          <button class="auth__link auth__back" id="restart-login" type="button">返回登录</button>
+        </fieldset>
+      </form>
+
+      <p class="auth__standalone auth__switch">还没有账号？<a href="https://lightwavetech.cn/register">注册账号</a></p>
+    </main>
+  </body>
+</html>
