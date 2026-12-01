@@ -1,0 +1,12 @@
+{
+  "id": "refine-about-hero",
+  "title": "优化关于我们首屏并移除照片占位",
+  "status": "completed",
+  "complexity": "M",
+  "risk": "low",
+  "domain": "frontend",
+  "currentPhase": "completed",
+  "nextAction": "已完成本地验证和归档",
+  "createdAt": "2026-12-01T00:00:00+08:00",
+  "branch": "feat/frontend-foundation"
+}
