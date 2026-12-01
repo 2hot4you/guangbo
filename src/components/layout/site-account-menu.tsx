@@ -1,8 +1,9 @@
 "use client";
 
-import {ChevronDown, CircleUserRound} from "lucide-react";
+import {ArrowUpRight, ChevronDown, LogOut, ShieldCheck, UserRound} from "lucide-react";
 import Link from "next/link";
 import {useEffect, useId, useRef, useState, useSyncExternalStore} from "react";
+import styles from "./site-account-menu.module.css";
 
 const SITE_ORIGIN = "https://lightwavetech.cn";
 const API_ORIGIN = "https://api.lightwavetech.cn";
@@ -59,6 +60,7 @@ export function SiteAccountMenu() {
   const trigger = useRef<HTMLButtonElement>(null);
   const panelId = useId();
   const account = session.status === "authenticated" ? session.account : null;
+  const initial = account?.username.trim().match(/^[\p{L}\p{N}]/u)?.[0]?.toLocaleUpperCase();
   const isOpen = account !== null && account.id === openAccountId;
 
   useEffect(() => {
@@ -193,40 +195,60 @@ export function SiteAccountMenu() {
           <button
             aria-controls={panelId}
             aria-expanded={isOpen}
-            className={`${accountButton} max-w-32 gap-1.5 bg-[var(--surface-secondary)] hover:bg-[var(--border)] sm:max-w-44`}
+            className={styles.trigger}
             onClick={() => setOpenAccountId(isOpen ? null : account.id)}
             ref={trigger}
             type="button"
           >
-            <CircleUserRound aria-hidden="true" className="size-4 shrink-0" />
-            <span className="truncate">{account.username}</span>
-            <ChevronDown aria-hidden="true" className={`size-3.5 shrink-0 ${isOpen ? "rotate-180" : ""}`} />
+            <span aria-hidden="true" className={styles.avatar}>
+              {initial ?? <UserRound size={16} />}
+            </span>
+            <span className="truncate" title={account.username}>{account.username}</span>
+            <ChevronDown aria-hidden="true" className={styles.chevron} size={15} />
           </button>
-          <div className={panel} hidden={!isOpen} id={panelId}>
-            <div className="border-b border-[var(--border)] px-3 py-2">
-              <p className="truncate text-sm font-semibold" title={account.username}>{account.username}</p>
-              <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 text-sm">
-                <dt className="text-[var(--muted)]">余额</dt>
-                <dd className="break-all text-right font-semibold tabular-nums">{account.balance}</dd>
-                <dt className="text-[var(--muted)]">用户分组</dt>
-                <dd className="break-all text-right">{account.group}</dd>
-                <dt className="text-[var(--muted)]">用户 ID</dt>
-                <dd className="text-right tabular-nums">{account.id}</dd>
-              </dl>
+          <section aria-label="账户详情" className={styles.panel} hidden={!isOpen} id={panelId}>
+            <div className={styles.identity}>
+              <span aria-hidden="true" className={styles.avatar}>
+                {initial ?? <UserRound size={20} />}
+              </span>
+              <p className="min-w-0 font-semibold">{account.username}</p>
             </div>
-            <div className="mt-1">
-              <a className={`${panelAction} hover:bg-[var(--surface-secondary)]`} href={`${API_ORIGIN}/profile`} onClick={closeAndRestoreFocus} rel="noopener" target="_blank">个人资料</a>
-              <a className={`${panelAction} hover:bg-[var(--surface-secondary)]`} href={`${API_ORIGIN}/security`} onClick={closeAndRestoreFocus} rel="noopener" target="_blank">安全设置</a>
+            <dl className={styles.summary}>
+              <div className={styles.balance}>
+                <dt>余额</dt>
+                <dd>{account.balance}</dd>
+              </div>
+              <div>
+                <dt>用户分组</dt>
+                <dd>{account.group}</dd>
+              </div>
+              <div>
+                <dt>用户 ID</dt>
+                <dd className="tabular-nums">{account.id}</dd>
+              </div>
+            </dl>
+            <div className="p-2">
+              <a className={styles.action} href={`${API_ORIGIN}/profile`} onClick={closeAndRestoreFocus} rel="noopener" target="_blank">
+                <UserRound aria-hidden="true" size={17} />
+                个人资料
+                <ArrowUpRight aria-hidden="true" className="ml-auto text-[var(--muted)]" size={14} />
+              </a>
+              <a className={styles.action} href={`${API_ORIGIN}/security`} onClick={closeAndRestoreFocus} rel="noopener" target="_blank">
+                <ShieldCheck aria-hidden="true" size={17} />
+                安全设置
+                <ArrowUpRight aria-hidden="true" className="ml-auto text-[var(--muted)]" size={14} />
+              </a>
               <button
-                className={panelAction}
+                className={`${styles.action} ${styles.logout}`}
                 disabled={isChecking}
                 onClick={() => request.current?.({action: "logout", accountId: account.id})}
                 type="button"
               >
+                <LogOut aria-hidden="true" size={17} />
                 退出登录
               </button>
             </div>
-          </div>
+          </section>
         </>
       ) : session.status === "logging-out" ? (
         <span className="inline-flex min-h-11 items-center px-2 text-sm text-[var(--muted)]" role="status">正在退出…</span>

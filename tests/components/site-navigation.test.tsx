@@ -599,12 +599,15 @@ describe("site account", () => {
     respond(id, "authenticated", account);
     const control = screen.getByRole("button", {name: account.username});
     expect(control).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("region", {name: "账户详情"})).toBeNull();
     await user.click(control);
     expect(control).toHaveAttribute("aria-expanded", "true");
-    expect(screen.getByText("$12.50")).toBeVisible();
-    expect(screen.getByText("vip")).toBeVisible();
-    expect(screen.getByText("42")).toBeVisible();
-    const profile = screen.getByRole("link", {name: "个人资料"});
+    const details = within(screen.getByRole("region", {name: "账户详情"}));
+    expect(details.getByText(account.username)).toBeVisible();
+    expect(details.getByText(account.balance)).toBeVisible();
+    expect(details.getByText(account.group)).toBeVisible();
+    expect(details.getByText(String(account.id))).toBeVisible();
+    const profile = details.getByRole("link", {name: "个人资料"});
     expect(profile).toHaveAttribute("href", `${apiOrigin}/profile`);
     expect(screen.getByRole("link", {name: "安全设置"})).toHaveAttribute("href", `${apiOrigin}/security`);
     await user.tab();
@@ -612,6 +615,7 @@ describe("site account", () => {
     await user.keyboard("{Escape}");
     expect(control).toHaveFocus();
     expect(control).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("region", {name: "账户详情"})).toBeNull();
   });
 
   it("blocks logout during a focus refresh and immediately hides the account on a native session change", async () => {

@@ -2,6 +2,10 @@
 
 The active CCG workflow and user instructions remain authoritative. This file only adds project-specific frontend guidance.
 
+## Production releases
+
+- After verifying changes requested for this project, commit, push, deploy to production, and verify the public site in the same task. Follow any release timing or scope specified by the user.
+
 ## HeroUI React v3
 
 - Read `HEROUI_REFERENCE.md` and the relevant file under `.heroui-docs/react/` before using a HeroUI component.
