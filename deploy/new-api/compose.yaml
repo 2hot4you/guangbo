@@ -1,0 +1,89 @@
+name: guangbo-new-api
+
+services:
+  new-api:
+    image: ${NEW_API_IMAGE:?Set NEW_API_IMAGE in .env}
+    restart: unless-stopped
+    command: [--log-dir, /app/logs]
+    ports:
+      - '127.0.0.1:3030:3000'
+    environment:
+      TZ: Asia/Shanghai
+      SQL_DSN: ${SQL_DSN:?Run compose through run-compose.sh}
+      REDIS_CONN_STRING: ${REDIS_CONN_STRING:?Run compose through run-compose.sh}
+      SESSION_SECRET: ${SESSION_SECRET:?Run compose through run-compose.sh}
+      CRYPTO_SECRET: ${CRYPTO_SECRET:?Run compose through run-compose.sh}
+      SESSION_COOKIE_SECURE: 'true'
+      SESSION_COOKIE_TRUSTED_URL: https://api.lightwavetech.cn
+      TRUSTED_PROXIES: 172.30.128.1/32
+      SQL_MAX_IDLE_CONNS: '5'
+      SQL_MAX_OPEN_CONNS: '20'
+      REDIS_POOL_SIZE: '10'
+    volumes:
+      - app_data:/data
+      - app_logs:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO- http://127.0.0.1:3000/api/status | grep -q ''"success":true''']
+      interval: 10s
+      timeout: 5s
+      retries: 8
+      start_period: 20s
+
+  postgres:
+    image: postgres:18.6-alpine
+    restart: unless-stopped
+    command: ['postgres', '-c', 'shared_buffers=64MB', '-c', 'max_connections=50']
+    environment:
+      POSTGRES_USER: newapi
+      POSTGRES_DB: newapi
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    secrets:
+      - postgres_password
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'newapi', '-d', 'newapi']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:8.10.2
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes', '--aclfile', '/run/secrets/redis_acl']
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?Run compose through run-compose.sh}
+    secrets:
+      - redis_acl
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli ping | grep -qx PONG']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.128.0/24
+          gateway: 172.30.128.1
+
+secrets:
+  postgres_password:
+    file: ${POSTGRES_PASSWORD_FILE:?Set POSTGRES_PASSWORD_FILE in .env}
+  redis_acl:
+    file: ${REDIS_ACL_FILE:?Set REDIS_ACL_FILE in .env}
+
+volumes:
+  app_data:
+  app_logs:
+  postgres_data:
+  redis_data:

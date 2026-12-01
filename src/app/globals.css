@@ -60,11 +60,6 @@
   }
   .site-header__inner { width: 100%; padding-inline: clamp(1rem, 2.3vw, 2.25rem); }
   .site-header__logo { filter: grayscale(1) brightness(0); }
-  .site-header__desktop { margin-left: auto; }
-  .site-header__auth { display: flex; align-items: center; gap: 0.45rem; padding-left: 0.65rem; border-left: 1px solid var(--border); }
-  .site-header__auth .button[aria-disabled="true"] { opacity: 1; }
-  .site-header__login { min-width: 3.75rem; color: #4e4e49; }
-  .site-header__register { min-width: 4rem; background: #080808; color: #ffffff; }
   .site-nav__link,
   .site-nav__trigger { position: relative; color: #555551; border-radius: 0; }
   .site-nav__link:hover,

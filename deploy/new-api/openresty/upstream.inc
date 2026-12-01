@@ -1,0 +1,17 @@
+proxy_pass http://127.0.0.1:3030;
+proxy_http_version 1.1;
+proxy_set_header Host $host;
+proxy_set_header X-Real-IP $remote_addr;
+proxy_set_header X-Forwarded-For $remote_addr;
+proxy_set_header X-Forwarded-Proto $scheme;
+proxy_set_header X-Forwarded-Host $host;
+proxy_set_header X-Forwarded-Port $server_port;
+proxy_set_header Upgrade $http_upgrade;
+proxy_set_header Connection $guangbo_newapi_connection_upgrade;
+proxy_connect_timeout 10s;
+proxy_read_timeout 600s;
+proxy_send_timeout 600s;
+proxy_buffering off;
+proxy_request_buffering off;
+proxy_cache off;
+client_max_body_size 128m;

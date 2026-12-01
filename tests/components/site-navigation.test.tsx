@@ -1,3 +1,5 @@
+/// <reference types="vitest/jsdom" />
+
 import {act, cleanup, fireEvent, render, screen, waitFor, within} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {useInsertionEffect} from "react";
@@ -12,11 +14,14 @@ import {LandingSection} from "@/components/marketing/landing-page-primitives";
 let pathname = "/";
 vi.mock("next/navigation", () => ({usePathname: () => pathname}));
 
+const testDocumentUrl = window.location.href;
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.useRealTimers();
+  jsdom.reconfigure({url: testDocumentUrl});
   window.history.replaceState(null, "", "/");
   pathname = "/";
 });
@@ -534,10 +539,120 @@ describe("desktop navigation", () => {
     expect(screen.queryByText(/当前页面|当前栏目/)).not.toBeInTheDocument();
   });
 
-  it("reserves disabled login and registration actions at the right edge", () => {
+  it("offers one shared set of native account links without loading the bridge on a preview", () => {
     render(<SiteHeader />);
-    expect(screen.getByRole("button", {name: "登录"})).toBeDisabled();
-    expect(screen.getByRole("button", {name: "注册"})).toBeDisabled();
+    const login = screen.getByRole("link", {name: "登录"});
+    const register = screen.getByRole("link", {name: "注册"});
+    expect(login).toHaveAttribute("href", "https://api.lightwavetech.cn/sign-in");
+    expect(register).toHaveAttribute("href", "https://api.lightwavetech.cn/sign-up");
+    for (const link of [login, register]) {
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", "noopener");
+    }
+    expect(document.querySelector("iframe")).toBeNull();
+  });
+});
+
+describe("site account", () => {
+  const apiOrigin = "https://api.lightwavetech.cn";
+  const account = {id: 42, username: "测试账号", group: "vip", balance: "$12.50"};
+
+  function renderAccountBridge() {
+    jsdom.reconfigure({url: "https://lightwavetech.cn/"});
+    const view = render(<SiteHeader />);
+    const iframe = view.container.querySelector("iframe");
+    expect(iframe).toHaveAttribute("src", `${apiOrigin}/guangbo-account-bridge/`);
+    const frame = iframe!.contentWindow!;
+    const messages = vi.spyOn(frame, "postMessage").mockImplementation(() => {});
+    fireEvent.load(iframe!);
+
+    function requestId(action: "snapshot" | "logout") {
+      const [message, target] = messages.mock.lastCall!;
+      expect(target).toBe(apiOrigin);
+      expect(message).toMatchObject({type: "guangbo:new-api-request", action});
+      if (action === "logout") expect(message).toHaveProperty("accountId", account.id);
+      expect(typeof message.id).toBe("string");
+      return message.id as string;
+    }
+
+    function send(data: unknown, origin = apiOrigin, source = frame) {
+      act(() => window.dispatchEvent(new MessageEvent("message", {data, origin, source})));
+    }
+
+    function respond(id: string, status: string, profile?: unknown) {
+      send({type: "guangbo:new-api-result", id, status, ...(profile ? {account: profile} : {})});
+    }
+
+    return {messages, requestId, respond, send};
+  }
+
+  it("opens only for a validated account and exposes the native account destinations", async () => {
+    const user = userEvent.setup();
+    const {requestId, send, respond} = renderAccountBridge();
+    const id = requestId("snapshot");
+    const result = {type: "guangbo:new-api-result", id, status: "authenticated", account};
+    send(result, "https://preview.lightwavetech.cn");
+    send(result, apiOrigin, window);
+    respond("stale-request", "authenticated", account);
+    expect(screen.getByRole("link", {name: "登录"})).toBeVisible();
+    expect(screen.queryByRole("button", {name: account.username})).toBeNull();
+
+    respond(id, "authenticated", account);
+    const control = screen.getByRole("button", {name: account.username});
+    expect(control).toHaveAttribute("aria-expanded", "false");
+    await user.click(control);
+    expect(control).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("$12.50")).toBeVisible();
+    expect(screen.getByText("vip")).toBeVisible();
+    expect(screen.getByText("42")).toBeVisible();
+    const profile = screen.getByRole("link", {name: "个人资料"});
+    expect(profile).toHaveAttribute("href", `${apiOrigin}/profile`);
+    expect(screen.getByRole("link", {name: "安全设置"})).toHaveAttribute("href", `${apiOrigin}/security`);
+    await user.tab();
+    expect(profile).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(control).toHaveFocus();
+    expect(control).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("blocks logout during a focus refresh and immediately hides the account on a native session change", async () => {
+    const user = userEvent.setup();
+    const {requestId, send, respond} = renderAccountBridge();
+    respond(requestId("snapshot"), "authenticated", account);
+    const control = screen.getByRole("button", {name: account.username});
+    await user.click(control);
+
+    fireEvent(window, new Event("focus"));
+    const focusRequest = requestId("snapshot");
+    expect(screen.getByRole("button", {name: "退出登录"})).toBeDisabled();
+    send({type: "guangbo:new-api-changed"});
+    const latestRequest = requestId("snapshot");
+    expect(latestRequest).not.toBe(focusRequest);
+    respond(focusRequest, "authenticated", account);
+    expect(screen.queryByRole("button", {name: account.username})).toBeNull();
+    expect(screen.getByRole("link", {name: "登录"})).toBeVisible();
+
+    respond(latestRequest, "authenticated", {...account, balance: 12.5});
+    expect(screen.queryByRole("button", {name: account.username})).toBeNull();
+    expect(screen.queryByText("$12.50")).toBeNull();
+    await user.click(screen.getByRole("button", {name: "重试账号状态"}));
+    respond(requestId("snapshot"), "authenticated", account);
+    expect(screen.getByRole("button", {name: account.username})).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("shows a retry after logout fails and returns to native account links after logout succeeds", async () => {
+    const user = userEvent.setup();
+    const {requestId, respond} = renderAccountBridge();
+    respond(requestId("snapshot"), "authenticated", account);
+    await user.click(screen.getByRole("button", {name: account.username}));
+    await user.click(screen.getByRole("button", {name: "退出登录"}));
+    respond(requestId("logout"), "unavailable");
+    expect(screen.queryByRole("button", {name: account.username})).toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent("退出失败");
+    await user.click(screen.getByRole("button", {name: "重试退出"}));
+    respond(requestId("logout"), "anonymous");
+    expect(screen.getByRole("link", {name: "登录"})).toBeVisible();
+    expect(screen.queryByRole("button", {name: "重试退出"})).toBeNull();
   });
 });
 
