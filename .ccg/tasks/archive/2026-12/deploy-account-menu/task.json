@@ -1,0 +1,12 @@
+{
+  "id": "deploy-account-menu",
+  "title": "上线官网账户菜单并记录默认发布流程",
+  "status": "completed",
+  "complexity": "S",
+  "risk": "medium",
+  "domain": "frontend",
+  "currentPhase": "completed",
+  "nextAction": "已推送、部署并验证线上账户菜单",
+  "createdAt": "2026-12-01T09:31:00Z",
+  "branch": "feat/frontend-foundation"
+}
