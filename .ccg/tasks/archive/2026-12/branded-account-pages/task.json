@@ -1,0 +1,12 @@
+{
+  "id": "branded-account-pages",
+  "title": "制作光波互联登录与注册页",
+  "status": "completed",
+  "complexity": "L+",
+  "risk": "high",
+  "domain": "frontend-deployment",
+  "currentPhase": "completed",
+  "nextAction": "官网页面已发布并通过公网验收",
+  "createdAt": "2026-12-01T00:00:00+08:00",
+  "branch": "feat/frontend-foundation"
+}
