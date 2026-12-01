@@ -1,0 +1,12 @@
+{
+  "id": "simplify-account-menu",
+  "title": "修复账户菜单误收起并精简为控制台入口",
+  "status": "completed",
+  "complexity": "M",
+  "risk": "medium",
+  "domain": "frontend",
+  "currentPhase": "completed",
+  "nextAction": "已提交推送、部署并验证公网菜单",
+  "createdAt": "2026-12-01T09:42:00Z",
+  "branch": "feat/frontend-foundation"
+}
