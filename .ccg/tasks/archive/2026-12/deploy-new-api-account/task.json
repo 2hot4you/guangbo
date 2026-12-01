@@ -1,0 +1,12 @@
+{
+  "id": "deploy-new-api-account",
+  "title": "部署 New API 并接通官网账号菜单",
+  "status": "completed",
+  "complexity": "L+",
+  "risk": "high",
+  "domain": "frontend-deployment",
+  "currentPhase": "completed",
+  "nextAction": "已通过公网账号流程验收",
+  "createdAt": "2026-12-01T00:00:00+08:00",
+  "branch": "feat/frontend-foundation"
+}
