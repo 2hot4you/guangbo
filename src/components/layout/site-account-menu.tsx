@@ -1,6 +1,6 @@
 "use client";
 
-import {ArrowUpRight, ChevronDown, LogOut, ShieldCheck, UserRound} from "lucide-react";
+import {ArrowUpRight, ChevronDown} from "lucide-react";
 import Link from "next/link";
 import {useEffect, useId, useRef, useState, useSyncExternalStore} from "react";
 import styles from "./site-account-menu.module.css";
@@ -60,7 +60,6 @@ export function SiteAccountMenu() {
   const trigger = useRef<HTMLButtonElement>(null);
   const panelId = useId();
   const account = session.status === "authenticated" ? session.account : null;
-  const initial = account?.username.trim().match(/^[\p{L}\p{N}]/u)?.[0]?.toLocaleUpperCase();
   const isOpen = account !== null && account.id === openAccountId;
 
   useEffect(() => {
@@ -178,7 +177,8 @@ export function SiteAccountMenu() {
     <div
       className="relative flex shrink-0 items-center gap-1 xl:border-l xl:border-[var(--border)] xl:pl-3"
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpenAccountId(null);
+        // Clicks on static content can clear focus. Outside clicks are handled by pointerdown.
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpenAccountId(null);
       }}
       onKeyDown={(event) => {
         if (event.key === "Escape" && isOpen) {
@@ -200,43 +200,37 @@ export function SiteAccountMenu() {
             ref={trigger}
             type="button"
           >
-            <span aria-hidden="true" className={styles.avatar}>
-              {initial ?? <UserRound size={16} />}
-            </span>
             <span className="truncate" title={account.username}>{account.username}</span>
             <ChevronDown aria-hidden="true" className={styles.chevron} size={15} />
           </button>
-          <section aria-label="账户详情" className={styles.panel} hidden={!isOpen} id={panelId}>
-            <div className={styles.identity}>
-              <span aria-hidden="true" className={styles.avatar}>
-                {initial ?? <UserRound size={20} />}
-              </span>
-              <p className="min-w-0 font-semibold">{account.username}</p>
-            </div>
-            <dl className={styles.summary}>
-              <div className={styles.balance}>
+          <section aria-label="账户详情" className={styles.panel} hidden={!isOpen} id={panelId} tabIndex={-1}>
+            <div className={styles.summary}>
+              <p className={styles.username}>{account.username}</p>
+              <dl className={styles.metadata}>
+                <div>
+                  <dt>分组</dt>
+                  <dd>{account.group}</dd>
+                </div>
+                <div>
+                  <dt>用户 ID</dt>
+                  <dd className="tabular-nums">{account.id}</dd>
+                </div>
+              </dl>
+              <dl className={styles.balance}>
                 <dt>余额</dt>
                 <dd>{account.balance}</dd>
-              </div>
-              <div>
-                <dt>用户分组</dt>
-                <dd>{account.group}</dd>
-              </div>
-              <div>
-                <dt>用户 ID</dt>
-                <dd className="tabular-nums">{account.id}</dd>
-              </div>
-            </dl>
+              </dl>
+            </div>
             <div className="p-2">
+              <a className={`${styles.action} ${styles.console}`} href={`${API_ORIGIN}/dashboard`} onClick={closeAndRestoreFocus} rel="noopener" target="_blank">
+                控制台
+                <ArrowUpRight aria-hidden="true" size={15} />
+              </a>
               <a className={styles.action} href={`${API_ORIGIN}/profile`} onClick={closeAndRestoreFocus} rel="noopener" target="_blank">
-                <UserRound aria-hidden="true" size={17} />
                 个人资料
-                <ArrowUpRight aria-hidden="true" className="ml-auto text-[var(--muted)]" size={14} />
               </a>
               <a className={styles.action} href={`${API_ORIGIN}/security`} onClick={closeAndRestoreFocus} rel="noopener" target="_blank">
-                <ShieldCheck aria-hidden="true" size={17} />
                 安全设置
-                <ArrowUpRight aria-hidden="true" className="ml-auto text-[var(--muted)]" size={14} />
               </a>
               <button
                 className={`${styles.action} ${styles.logout}`}
@@ -244,7 +238,6 @@ export function SiteAccountMenu() {
                 onClick={() => request.current?.({action: "logout", accountId: account.id})}
                 type="button"
               >
-                <LogOut aria-hidden="true" size={17} />
                 退出登录
               </button>
             </div>

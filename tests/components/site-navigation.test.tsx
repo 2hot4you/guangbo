@@ -607,15 +607,36 @@ describe("site account", () => {
     expect(details.getByText(account.balance)).toBeVisible();
     expect(details.getByText(account.group)).toBeVisible();
     expect(details.getByText(String(account.id))).toBeVisible();
+    const dashboard = details.getByRole("link", {name: "控制台"});
+    expect(dashboard).toHaveAttribute("href", `${apiOrigin}/dashboard`);
     const profile = details.getByRole("link", {name: "个人资料"});
     expect(profile).toHaveAttribute("href", `${apiOrigin}/profile`);
     expect(screen.getByRole("link", {name: "安全设置"})).toHaveAttribute("href", `${apiOrigin}/security`);
     await user.tab();
-    expect(profile).toHaveFocus();
+    expect(dashboard).toHaveFocus();
     await user.keyboard("{Escape}");
     expect(control).toHaveFocus();
     expect(control).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByRole("region", {name: "账户详情"})).toBeNull();
+  });
+
+  it("keeps account details open on static content clicks and dismisses outside", async () => {
+    const user = userEvent.setup();
+    const {requestId, respond} = renderAccountBridge();
+    respond(requestId("snapshot"), "authenticated", account);
+    const control = screen.getByRole("button", {name: account.username});
+    await user.click(control);
+    const details = screen.getByRole("region", {name: "账户详情"});
+    await user.click(within(details).getByText(account.balance));
+    expect(details).toBeVisible();
+    expect(control).toHaveAttribute("aria-expanded", "true");
+
+    await user.click(document.body);
+    expect(details).not.toBeVisible();
+
+    await user.click(control);
+    act(() => screen.getByRole("link", {name: "光波互联，返回首页"}).focus());
+    expect(details).not.toBeVisible();
   });
 
   it("blocks logout during a focus refresh and immediately hides the account on a native session change", async () => {
