@@ -10,12 +10,13 @@ const API_ORIGIN = "https://api.lightwavetech.cn";
 const BRIDGE_URL = `${API_ORIGIN}/guangbo-account-bridge/`;
 const REQUEST_TIMEOUT = 8_000;
 
-type Request = {action: "snapshot"} | {action: "logout"; accountId: number};
+type LogoutRequest = {action: "logout"; accountId: number};
+type Request = {action: "snapshot"} | LogoutRequest;
 type Account = {id: number; username: string; group: string; balance: string};
 type Session =
   | {status: "anonymous" | "logging-out"}
   | {status: "authenticated"; account: Account}
-  | {status: "unavailable"; request: Request};
+  | {status: "logout-failed"; request: LogoutRequest};
 
 const accountButton = "inline-flex min-h-11 min-w-11 items-center justify-center rounded-md px-2 text-sm font-medium whitespace-nowrap";
 const panel = "absolute top-full right-0 z-10 mt-2 w-64 max-w-[calc(100dvw-5rem)] rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-lg";
@@ -72,11 +73,11 @@ export function SiteAccountMenu() {
       pending = null;
     }
 
-    function showUnavailable(data: Request) {
+    function handleRequestFailure(data: Request) {
       clearPending();
       setIsChecking(false);
       setOpenAccountId(null);
-      setSession({status: "unavailable", request: data});
+      setSession(data.action === "logout" ? {status: "logout-failed", request: data} : {status: "anonymous"});
     }
 
     function send(data: Request) {
@@ -90,13 +91,13 @@ export function SiteAccountMenu() {
       }
 
       const target = iframe?.contentWindow;
-      if (!target) return showUnavailable(data);
+      if (!target) return handleRequestFailure(data);
       try {
         const id = window.crypto.randomUUID();
-        pending = {id, request: data, timeout: window.setTimeout(() => showUnavailable(data), REQUEST_TIMEOUT)};
+        pending = {id, request: data, timeout: window.setTimeout(() => handleRequestFailure(data), REQUEST_TIMEOUT)};
         target.postMessage({type: "guangbo:new-api-request", id, ...data}, API_ORIGIN);
       } catch {
-        showUnavailable(data);
+        handleRequestFailure(data);
       }
     }
 
@@ -136,7 +137,7 @@ export function SiteAccountMenu() {
           return;
         }
       }
-      showUnavailable(data);
+      handleRequestFailure(data);
     }
 
     request.current = send;
@@ -249,10 +250,10 @@ export function SiteAccountMenu() {
         <>
           <Link className={`${accountButton} text-[var(--muted)] hover:bg-[var(--surface-secondary)] xl:min-w-15`} href="/login">登录</Link>
           <Link className={`${accountButton} bg-[var(--foreground)] text-white hover:bg-neutral-700 xl:min-w-16`} href="/register">注册</Link>
-          {session.status === "unavailable" && (
+          {session.status === "logout-failed" && (
             <div className={`${panel} px-3`}>
               <p className="text-sm text-[var(--muted)]" role="status">
-                {session.request.action === "logout" ? "退出失败，请重试。" : "暂时无法获取账号状态。"}
+                退出失败，请重试。
               </p>
               <button
                 className={`${panelAction} mt-1 font-semibold`}
@@ -260,18 +261,16 @@ export function SiteAccountMenu() {
                 onClick={() => request.current?.(session.request)}
                 type="button"
               >
-                {session.request.action === "logout" ? "重试退出" : "重试账号状态"}
+                重试退出
               </button>
-              {session.request.action === "logout" && (
-                <button
-                  className={panelAction}
-                  disabled={isChecking}
-                  onClick={() => request.current?.({action: "snapshot"})}
-                  type="button"
-                >
-                  检查账号状态
-                </button>
-              )}
+              <button
+                className={panelAction}
+                disabled={isChecking}
+                onClick={() => request.current?.({action: "snapshot"})}
+                type="button"
+              >
+                检查账号状态
+              </button>
             </div>
           )}
         </>

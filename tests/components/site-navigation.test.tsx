@@ -659,9 +659,32 @@ describe("site account", () => {
     respond(latestRequest, "authenticated", {...account, balance: 12.5});
     expect(screen.queryByRole("button", {name: account.username})).toBeNull();
     expect(screen.queryByText("$12.50")).toBeNull();
-    await user.click(screen.getByRole("button", {name: "重试账号状态"}));
+    expect(screen.getByRole("link", {name: "登录"})).toHaveAttribute("href", "/login");
+    expect(screen.queryByRole("status")).toBeNull();
+    fireEvent(window, new Event("focus"));
     respond(requestId("snapshot"), "authenticated", account);
     expect(screen.getByRole("button", {name: account.username})).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it.each(["unavailable", "timeout"])("shows login links when an account refresh ends with %s", (result) => {
+    vi.useFakeTimers();
+    const {requestId, respond} = renderAccountBridge();
+    respond(requestId("snapshot"), "authenticated", account);
+    fireEvent.click(screen.getByRole("button", {name: account.username}));
+    expect(screen.getByRole("region", {name: "账户详情"})).toBeVisible();
+
+    fireEvent(window, new Event("focus"));
+    if (result === "timeout") {
+      act(() => vi.advanceTimersByTime(8_000));
+    } else {
+      respond(requestId("snapshot"), "unavailable");
+    }
+
+    expect(screen.getByRole("link", {name: "登录"})).toHaveAttribute("href", "/login");
+    expect(screen.getByRole("link", {name: "注册"})).toHaveAttribute("href", "/register");
+    expect(screen.queryByRole("region", {name: "账户详情"})).toBeNull();
+    expect(screen.queryByRole("button", {name: "重试账号状态"})).toBeNull();
+    expect(screen.queryByRole("status")).toBeNull();
   });
 
   it("shows a retry after logout fails and returns to native account links after logout succeeds", async () => {
